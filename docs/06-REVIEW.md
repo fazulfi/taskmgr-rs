@@ -89,7 +89,7 @@ Because the repo is greenfield, "audit against existing code/DB" reduces to: (a)
 
 `BUILD-QUEUE.md` has 11 PR-sized rows: T0 runner/repo gate (blocked on RDP provisioning), T1 workspace + CI baseline + hello window, T2 core models/settings/collectors, T3 Processes representative screen, T4 Performance, T5a Details/read-only, T5b destructive actions + helper (red-first R1–R6, R9, R10, R12), T6 Startup + Services, T7 Users + App history, T8 Settings/accessibility/polish, T9 packaging/beta, T10 v1.0 release audit. Each row has start conditions, evidence requirements, and a reviewer gate; T6/T7 may split if too large.
 
-Queue issue to be opened on GitHub with this table; `docs/05-MEGAPROMPT.md` is the execution brief for the build swarm, constrained to the RDP runner only.
+Queue issue opened: https://github.com/fazulfi/taskmgr-rs/issues/1 (mirrors `BUILD-QUEUE.md`); `docs/05-MEGAPROMPT.md` is the execution brief for the build swarm, constrained to the RDP runner only.
 
 ## 8. Evidence index
 

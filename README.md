@@ -36,7 +36,7 @@ Evidence: [assets/audit/taskmgr-processes-cropped.png](assets/audit/taskmgr-proc
 
 ## Build queue
 
-See [`BUILD-QUEUE.md`](BUILD-QUEUE.md). T0 (runner provisioning) is blocked until the RDP runner is provided; every task requires CI evidence on the runner and no task may run tests or builds locally.
+See [`BUILD-QUEUE.md`](BUILD-QUEUE.md) and tracking issue [#1](https://github.com/fazulfi/taskmgr-rs/issues/1). T0 (runner provisioning) is blocked until the RDP runner is provided; every task requires CI evidence on the runner and no task may run tests or builds locally.
 
 ## License
 
