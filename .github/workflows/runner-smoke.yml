@@ -1,0 +1,61 @@
+name: runner-smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-rdp-runner
+  cancel-in-progress: false
+
+jobs:
+  runner-smoke:
+    name: Verify interactive Windows runner
+    runs-on: [self-hosted, windows, x64, taskmgr-rdp]
+    environment: rdp-runner
+    timeout-minutes: 15
+    steps:
+      - name: Collect runner facts
+        shell: pwsh
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          $screen = Get-CimInstance Win32_VideoController | Select-Object -First 1
+          $session = Get-Process -Id $PID | Select-Object -ExpandProperty SessionId
+          $facts = [ordered]@{
+            computer = $env:COMPUTERNAME
+            user = (whoami)
+            os = $os.Caption
+            version = $os.Version
+            build = $os.BuildNumber
+            architecture = $env:PROCESSOR_ARCHITECTURE
+            screen = "$($screen.CurrentHorizontalResolution)x$($screen.CurrentVerticalResolution)"
+            processSessionId = $session
+            interactiveUser = [Environment]::UserInteractive
+            timestampUtc = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $facts | ConvertTo-Json | Tee-Object runner-facts.json
+          if (-not [Environment]::UserInteractive) { throw 'Runner is not interactive; UI jobs require a logged-in desktop session.' }
+      - name: Capture desktop evidence
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+          $bitmap.Save('runner-desktop.png', [System.Drawing.Imaging.ImageFormat]::Png)
+          $graphics.Dispose()
+          $bitmap.Dispose()
+      - name: Upload smoke evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runner-smoke-${{ github.run_id }}
+          path: |
+            runner-facts.json
+            runner-desktop.png
+          if-no-files-found: error
