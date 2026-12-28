@@ -1,36 +1,43 @@
 # Task Manager RS
 
-Native Rust rewrite of Windows Task Manager for **Windows 11 22H2+** — Win32 + `windows-rs` + Direct2D/DirectWrite, desktop only.
+A native Rust rewrite of the Windows 11 Task Manager (full parity across Processes, Performance, App history, Startup apps, Users, Details, Services, Settings) using Win32, `windows-rs`, Direct2D and DirectWrite.
 
-> **Status:** planning phase. This repository currently contains the audit, research, plan, UI/UX spec, test/CI plan, megaprompt, and build queue. No application code has been built or tested yet. All builds, tests, lint, packaging, and UI screenshots will run only on the self-hosted Windows RDP runner via GitHub Actions — never locally.
+**Status:** planning complete — no application code yet. All builds, tests, UI automation and packaging run only on a self-hosted Windows RDP GitHub Actions runner; zero local verification.
 
-## Decisions locked
+## Locked decisions
 
 | Topic | Decision |
 | --- | --- |
-| Source | Greenfield public repo `fazulfi/taskmgr-rs` |
-| Target | Windows 11 22H2+ (baseline measured on Windows 11 build 26100) |
-| Stack | Native Win32, `windows-rs`, Direct2D/DirectWrite |
-| Scope | Full Task Manager parity: Processes, Performance, App history, Startup apps, Users, Details, Services, Settings + command bar actions |
-| App identity | Standalone `Task Manager RS`; optional documented shortcut to become default for Ctrl+Shift+Esc |
-| Privilege | Standard user by default; UAC elevation on demand for privileged actions |
-| UI | English only; light/dark follows Windows; desktop 1920x1080 primary, high-DPI aware; no mobile viewport |
-| Tests / CI | GitHub Actions self-hosted Windows RDP runner only; zero local test/build commands |
-| Security | Public repo: external/fork PRs require manual approval before touching the RDP runner |
-| Packaging | Portable ZIP + MSI installer |
-| License | MIT |
+| Source | Greenfield, public repo `fazulfi/taskmgr-rs`, default branch `main` |
+| Product | Standalone "Task Manager RS"; optional documented Ctrl+Shift+Esc path; never replaces protected `taskmgr.exe` |
+| Scope | Full Windows 11 Task Manager parity: 8 tabs + command bar + dialogs |
+| Stack | Native Win32 + `windows-rs` + Direct2D/DirectWrite; English UI; desktop only; light/dark follows Windows |
+| OS | Windows 11 22H2+ (CI baseline 24H2 build 26100+), x64, Per-Monitor V2 DPI |
+| Privilege | Standard user; UAC elevation on demand through a hardened allowlisted helper |
+| CI | GitHub Actions self-hosted Windows RDP runner only (`[self-hosted, windows, x64, taskmgr-rdp]`, env `rdp-runner`); repo-level approval for external contributors; **no local tests/builds** |
+| Distribution | Portable ZIP + MSI (WiX 7.0.1); MIT license |
+| UI authority | `oil-ui-pro` — Quiet instrument direction; see `docs/03-UI-UX-SPEC.md` |
+| Data honesty | No fake parity: own App history since first run, startup impact `Not measured`, `Disk & I/O` label, power usage estimate, no fake Switch user |
 
-## Documents
+## Documentation
 
-- [docs/00-AUDIT.md](docs/00-AUDIT.md) — greenfield baseline, real read-only machine measurements, reference UI screenshot evidence
-- [docs/01-RESEARCH.md](docs/01-RESEARCH.md) — official Windows APIs, competitor products, standards, direct read-only checks
-- [docs/02-PLAN.md](docs/02-PLAN.md) — complete implementation plan, architecture, changes, migration, release order, risks
-- [docs/03-UI-UX-SPEC.md](docs/03-UI-UX-SPEC.md) — oil-ui-pro design direction, screens, tokens, interaction, accessibility
-- [docs/04-TEST-PLAN-CI.md](docs/04-TEST-PLAN-CI.md) — test pyramid, red-first safety paths, CI workflow on RDP runner
-- [docs/05-MEGAPROMPT.md](docs/05-MEGAPROMPT.md) — build megaprompt for the next agent/swarm
-- [docs/06-REVIEW.md](docs/06-REVIEW.md) — plan audit against repo/code/data and fixes
-- [BUILD-QUEUE.md](BUILD-QUEUE.md) — ordered build queue with dependencies and evidence
+- [docs/00-AUDIT.md](docs/00-AUDIT.md) — real read-only baseline audit (machine data + reference Task Manager screenshot)
+- [docs/01-RESEARCH.md](docs/01-RESEARCH.md) — research synthesis (Windows APIs, competitors, Rust/CI, UI/UX) with full appendix in [`research/`](research/)
+- [docs/02-PLAN.md](docs/02-PLAN.md) — architecture, data-source contract, helper security, settings/storage/migration, packaging, changes map, risks
+- [docs/03-UI-UX-SPEC.md](docs/03-UI-UX-SPEC.md) — binding UI/UX contract (tokens, layout, all 8 screens, dialogs, keyboard, UIA, screenshot matrix)
+- [docs/04-TEST-PLAN-CI.md](docs/04-TEST-PLAN-CI.md) — test strategy, red-first safety tests R1–R15, RDP CI workflow contract, runner runbook
+- [docs/05-MEGAPROMPT.md](docs/05-MEGAPROMPT.md) — execution brief for the build swarm
+- [docs/06-REVIEW.md](docs/06-REVIEW.md) — plan audit, contradictions fixed, open verification items, accepted tradeoffs
+- [BUILD-QUEUE.md](BUILD-QUEUE.md) — ordered build queue T0–T10 with evidence requirements
 
-## Evidence
+Research appendix: [01-windows-apis.md](research/01-windows-apis.md), [02-competitors.md](research/02-competitors.md), [03-rust-ci.md](research/03-rust-ci.md), [04-ui-ux.md](research/04-ui-ux.md).
 
-- [assets/audit/taskmgr-processes-cropped.png](assets/audit/taskmgr-processes-cropped.png) — real Windows Task Manager (10.0.26100.7462) Processes tab captured on the audit machine, 974x875 crop
+Evidence: [assets/audit/taskmgr-processes-cropped.png](assets/audit/taskmgr-processes-cropped.png) (real Windows 11 24H2 Task Manager, dark theme, Processes tab; sanitized crop).
+
+## Build queue
+
+See [`BUILD-QUEUE.md`](BUILD-QUEUE.md). T0 (runner provisioning) is blocked until the RDP runner is provided; every task requires CI evidence on the runner and no task may run tests or builds locally.
+
+## License
+
+[MIT](LICENSE)
